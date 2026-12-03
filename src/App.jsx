@@ -201,7 +201,7 @@ function Nav({ onGo, current, ready, menuOpen, onToggle }) {
         <button
           type="button"
           id="menu-toggle"
-          className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
+          className={`menu-toggle nav-pill ${menuOpen ? 'is-open' : ''}`}
           aria-expanded={menuOpen}
           aria-controls="menu-panel"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -226,7 +226,7 @@ function Nav({ onGo, current, ready, menuOpen, onToggle }) {
         <CurrentLabel current={current} />
       </div>
 
-      <a className="nav-item nav-center" href="#/index" onClick={e => link('index', e)}>
+      <a className="nav-item nav-center" href="#/index" title="Back to home" onClick={e => link('index', e)}>
         <span className="nav-mask">
           <span className="nav-line">
             <Roll>{profile.name}</Roll>
@@ -235,7 +235,7 @@ function Nav({ onGo, current, ready, menuOpen, onToggle }) {
       </a>
 
       <div className="nav-item nav-right">
-        <a href={profile.resume} target="_blank" rel="noreferrer">
+        <a className="nav-pill" href={profile.resume} target="_blank" rel="noreferrer">
           <span className="nav-mask">
             <span className="nav-line">
               <Roll>Resume ↗</Roll>

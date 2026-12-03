@@ -37,6 +37,11 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overscroll-behavior-x: none; /* vuốt ngang trackpad không kích hoạt Back / Forward */
+}
+
 html.lock,
 html.lock body {
   overflow: hidden;
@@ -256,6 +261,33 @@ button:hover .roll-line + .roll-line .roll-char {
   gap: 40px;
 }
 
+/* Nút điều hướng dạng viên thuốc: có viền để nhìn là biết bấm được */
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.nav-pill:hover,
+.nav-pill:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+/* Tên ở giữa: gạch chân khi rê chuột để báo là link về Home */
+.nav-center:hover .nav-line,
+.nav-center:focus-visible .nav-line {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* Nút [ MENU ] + nhãn trang hiện tại */
 .nav-left {
   display: flex;
@@ -329,7 +361,7 @@ button:hover .roll-line + .roll-line .roll-char {
 .menu-panel {
   display: none;
   position: fixed;
-  top: calc(var(--edge) + 28px);
+  top: calc(var(--edge) + 44px);
   left: var(--edge);
   z-index: 63;
   width: 280px;
@@ -537,6 +569,81 @@ html[data-page='index'] .nav > .nav-right {
 .slider {
   position: absolute;
   inset: 0;
+}
+
+/* Nút ← → chuyển dự án, nằm giữa hai mép màn hình */
+.slider-arrows {
+  position: absolute;
+  inset: 50% var(--edge) auto;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.slider-arrows.is-hidden {
+  opacity: 0;
+}
+
+.slider-arrows.is-hidden .slider-arrow {
+  pointer-events: none;
+}
+
+.slider-arrow {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(26, 10, 20, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.slider-arrow span[aria-hidden] {
+  font-size: 18px;
+  transition: transform 0.25s ease;
+}
+
+.slider-arrow:hover,
+.slider-arrow:focus-visible {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--ink);
+}
+
+.slider-arrow.prev:hover span[aria-hidden] {
+  transform: translateX(-3px);
+}
+
+.slider-arrow.next:hover span[aria-hidden] {
+  transform: translateX(3px);
+}
+
+@media (max-width: 600px) {
+  .slider-arrows {
+    inset: auto 16px 96px;
+    transform: none;
+  }
+
+  .slider-arrow {
+    height: 44px;
+    padding: 0 16px;
+  }
 }
 
 .work-corners .corner {

@@ -144,8 +144,9 @@ function drawFace(canvas, { profile, pages }, fx) {
       g.letterSpacing = '0px';
       g.textAlign = 'right';
       g.font = `600 110px ${FONT}`;
-      g.globalAlpha = h;
-      g.fillText('→', W - PAD - 10 - (1 - h) * 60, y0 + ROW_H / 2 + 36 + lift);
+      // Mũi tên luôn hiện mờ để báo dòng này bấm được (cả trên cảm ứng), rê chuột thì đậm và trượt vào.
+      g.globalAlpha = 0.28 + 0.72 * h;
+      g.fillText('→', W - PAD - 10 - (1 - h) * 24, y0 + ROW_H / 2 + 36 + lift);
       g.globalAlpha = 1;
     };
     draw('#2f2f34', PINK);

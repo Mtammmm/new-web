@@ -12,6 +12,7 @@ const MAX_TEX = 1600;
 // Màu lấy từ token chung trong portfolio.css (:root).
 const token = (name, fallback) => (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback;
 const FONT = '"Google Sans Flex", "Be Vietnam Pro", system-ui, sans-serif';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
 const FLUID_STEP = 1 / 60;
 
 const wrap = (x, n) => ((x % n) + n) % n;
@@ -416,8 +417,8 @@ function slugColors(slug) {
 
 const rgb = (c, k = 1, a = 1) => `rgba(${c.map(v => Math.round(v * k)).join(', ')}, ${a})`;
 
-// Bìa tối đồng bộ: nền gradient theo màu riêng của dự án, quầng sáng mềm, sơ đồ kiến trúc ở giữa.
-// Không vẽ chữ nào khác lên bìa (tên dự án đã có ở footer).
+// Bìa tối đồng bộ: nền gradient theo màu riêng của dự án, quầng sáng mềm.
+// Giữa bìa: vai trò · năm, tên dự án cỡ lớn, sơ đồ kiến trúc, rồi nhãn "View project →".
 function drawCover(p, w, h, colors) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -471,7 +472,41 @@ function drawCover(p, w, h, colors) {
     }
   }
   const totalH = rows.length * boxH + (rows.length - 1) * rowGap;
-  let y = (h - totalH) / 2;
+
+  // Tên dự án + dòng phụ phía trên sơ đồ, nhãn mở dự án phía dưới; cả cụm căn giữa theo chiều dọc.
+  const tagFs = 20 * u;
+  const title = p.title;
+  g.letterSpacing = `${-2 * u}px`;
+  let titleFs = 104 * u;
+  g.font = `500 ${titleFs}px ${FONT}`;
+  while (g.measureText(title).width > maxW && titleFs > 40 * u) {
+    titleFs -= 4 * u;
+    g.font = `500 ${titleFs}px ${FONT}`;
+  }
+  const headH = tagFs + 22 * u + titleFs;
+  const ctaFs = 18 * u;
+  const groupH = headH + 64 * u + totalH + 64 * u + ctaFs;
+  const top = (h - groupH) / 2;
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.font = `500 ${tagFs}px ${MONO}`;
+  g.letterSpacing = `${1.5 * u}px`;
+  g.fillStyle = 'rgba(255, 255, 255, 0.6)';
+  g.fillText(`${(p.role || '').toUpperCase()} · ${p.year || ''}`, w / 2, top + tagFs);
+  g.font = `500 ${titleFs}px ${FONT}`;
+  g.letterSpacing = `${-2 * u}px`;
+  g.fillStyle = '#fff';
+  g.fillText(title, w / 2, top + headH);
+  g.font = `500 ${ctaFs}px ${MONO}`;
+  g.letterSpacing = `${1.5 * u}px`;
+  g.fillStyle = token('--pink', '#ea6fbe');
+  g.fillText('VIEW PROJECT →', w / 2, top + groupH);
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.font = `500 ${fs}px ${FONT}`;
+  g.letterSpacing = `${0.4 * u}px`;
+
+  let y = top + headH + 64 * u;
   g.lineWidth = Math.max(1, 1.5 * u);
   for (const row of rows) {
     const rw = row.reduce((s, bx) => s + bx.w, 0) + link * (row.length - 1);
@@ -776,6 +811,14 @@ export class WorkSliderEngine {
     this.wake();
   }
 
+  // Sang dự án kế bên (dir = 1) hoặc trước đó (dir = -1); dùng cho phím mũi tên và nút ← →.
+  step(dir) {
+    if (this.blocked) return;
+    const base = Math.round(this.pos);
+    const next = clamp(Math.round(this.currentTarget()) + dir, base - 4, base + 4);
+    this.springTo(next, 6.5);
+  }
+
   goTo(i) {
     if (this.blocked || this.index === i) return;
     this.springTo(this.nearest(i), 6.5);
@@ -871,9 +914,7 @@ export class WorkSliderEngine {
     const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (dir) {
       e.preventDefault();
-      const base = Math.round(this.pos);
-      const next = clamp(Math.round(this.currentTarget()) + dir, base - 4, base + 4);
-      this.springTo(next, 6.5);
+      this.step(dir);
       return;
     }
     if (e.key === 'Enter' || e.key === ' ') {
@@ -1174,6 +1215,17 @@ export default function WorkSlider({ slides, index, onIndexChange, onOpen, onExp
 
   return (
     <div className="slider" ref={mount}>
+      {/* Nút chuyển dự án: vuốt trên trackpad dễ bị trình duyệt hiểu thành "Back". */}
+      <div className={`slider-arrows ${locked ? 'is-hidden' : ''}`}>
+        <button type="button" className="slider-arrow prev" aria-label="Previous project" onClick={() => engine.current?.step(-1)}>
+          <span aria-hidden="true">←</span>
+          <span className="slider-arrow-label">Prev</span>
+        </button>
+        <button type="button" className="slider-arrow next" aria-label="Next project" onClick={() => engine.current?.step(1)}>
+          <span className="slider-arrow-label">Next</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
       <ul className="sr-only">
         {slides.map((s, i) => (
           <li key={s.slug}>

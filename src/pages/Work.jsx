@@ -179,8 +179,8 @@ function Detail({ project: p, n, onClose }) {
       <footer className="corners small detail-corners">
         <p className="corner">
           {p.repo ? (
-            <a href={p.repo} target="_blank" rel="noreferrer">
-              <Roll>View repository</Roll>
+            <a className="nav-pill" href={p.repo} target="_blank" rel="noreferrer">
+              <Roll>View repository ↗</Roll>
             </a>
           ) : (
             <span className="dim">Private repository</span>
@@ -190,8 +190,8 @@ function Detail({ project: p, n, onClose }) {
           {pad(n)} / {pad(projects.length)}
         </p>
         <p className="corner">
-          <button onClick={close}>
-            <Roll>Close</Roll>
+          <button className="nav-pill" onClick={close}>
+            <Roll>✕ Close</Roll>
           </button>
         </p>
       </footer>
